@@ -1,0 +1,171 @@
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.InputMismatchException;
+import java.util.List;
+import java.util.Scanner;
+
+// Abstract class for generic data record
+abstract class DataRecord {
+    protected int id;
+    protected String name;
+    protected double value;
+
+    public DataRecord(int id, String name, double value) {
+        this.id = id;
+        this.name = name;
+        this.value = value;
+    }
+
+    public int getId() { return id; }
+    public String getName() { return name; }
+    public double getValue() { return value; }
+
+    public abstract String getType();
+
+    @Override
+    public String toString() {
+        return "[" + getType() + "] ID: " + id + ", Name: " + name + ", Value: " + value;
+    }
+}
+
+// Concrete subclass example: BookRecord
+class BookRecord extends DataRecord {
+    private String author;
+
+    public BookRecord(int id, String name, double value, String author) {
+        super(id, name, value);
+        this.author = author;
+    }
+
+    @Override
+    public String getType() {
+        return "Book";
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + ", Author: " + author;
+    }
+}
+// Concrete subclass: ProductRecord
+class ProductRecord extends DataRecord {
+    private String category;
+
+    public ProductRecord(int id, String name, double value, String category) {
+        super(id, name, value);
+        this.category = category;
+    }
+
+    @Override
+    public String getType() {
+        return "Product";
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + ", Category: " + category;
+    }
+}
+
+// Concrete subclass: StudentRecord
+class StudentRecord extends DataRecord {
+    private double gpa;
+
+    public StudentRecord(int id, String name, double value, double gpa) {
+        super(id, name, value);
+        this.gpa = gpa;
+    }
+
+    @Override
+    public String getType() {
+        return "Student";
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + ", GPA: " + gpa;
+    }
+}
+
+
+// Interface for common actions
+interface Actions {
+    void addRecord(DataRecord record);
+    void deleteRecord(int id);
+    void viewRecords();
+    void sortRecords(int algorithmChoice, int criteriaChoice);
+    DataRecord searchRecord(int searchChoice, int key, String nameKey);
+}
+
+// Manager class implementing Actions and handling sorting/searching
+class DataManager implements Actions {
+    private List<DataRecord> records = new ArrayList<>();
+
+    @Override
+    public void addRecord(DataRecord record) {
+        records.add(record);
+        System.out.println("Record added.");
+    }
+
+    @Override
+    public void deleteRecord(int id) {
+        DataRecord toRemove = null;
+        for (DataRecord r : records) {
+            if (r.getId() == id) {
+                toRemove = r;
+                break;
+            }
+        }
+        if (toRemove != null) {
+            records.remove(toRemove);
+            System.out.println("Record removed.");
+        } else {
+            System.out.println("Record not found.");
+        }
+    }
+
+    @Override
+    public void viewRecords() {
+        if (records.isEmpty()) {
+            System.out.println("No records to display.");
+            return;
+        }
+        for (DataRecord r : records) {
+            System.out.println(r);
+        }
+    }
+
+    // Sorting dispatcher
+    @Override
+    public void sortRecords(int algorithmChoice, int criteriaChoice) {
+        if (records.isEmpty()) {
+            System.out.println("No records to sort.");
+            return;
+        }
+
+        Comparator<DataRecord> comparator = getComparator(criteriaChoice);
+        DataRecord[] array = records.toArray(new DataRecord[0]);
+
+        long start = System.nanoTime();
+
+        switch (algorithmChoice) {
+            case 1:
+                bubbleSort(array, comparator);
+                break;
+            case 2:
+                selectionSort(array, comparator);
+                break;
+            case 3:
+                mergeSort(array, 0, array.length - 1, comparator);
+                break;
+            case 4:
+                quickSort(array, 0, array.length - 1, comparator);
+                break;
+            default:
+                System.out.println("Invalid sorting algorithm choice.");
+                return;
+        }
+
+        long end = System.nanoTime();
+        System.out.println("Time taken (nanoseconds
